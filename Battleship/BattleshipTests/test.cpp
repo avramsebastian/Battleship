@@ -20,11 +20,11 @@ public:
     {
         switch (shipType)
         {
-        case ShipType::Carrier:    return { {0, 0}, Orientation::Horizontal }; // (0,0)..(0,4)
-        case ShipType::Battleship: return { {2, 0}, Orientation::Horizontal }; // (2,0)..(2,3)
-        case ShipType::Cruiser:    return { {4, 0}, Orientation::Horizontal }; // (4,0)..(4,2)
-        case ShipType::Submarine:  return { {6, 0}, Orientation::Horizontal }; // (6,0)..(6,2)
-        case ShipType::Destroyer:  return { {8, 0}, Orientation::Horizontal }; // (8,0)..(8,1)
+        case ShipType::Carrier:    return { {0, 0}, Orientation::Horizontal }; 
+        case ShipType::Battleship: return { {2, 0}, Orientation::Horizontal }; 
+        case ShipType::Cruiser:    return { {4, 0}, Orientation::Horizontal }; 
+        case ShipType::Submarine:  return { {6, 0}, Orientation::Horizontal };
+        case ShipType::Destroyer:  return { {8, 0}, Orientation::Horizontal }; 
         }
         return { {0, 0}, Orientation::Horizontal };
     }
@@ -181,7 +181,6 @@ TEST(GameEngineAttackTests, AttackEmptyCellReturnsMiss)
     auto engine = CreateTestEngine();
     engine->StartNewGame();
 
-    // Row 1 has no ships with FixedShipPlacer
     AttackResult result = engine->AttackCell(1, 0);
     EXPECT_EQ(result, AttackResult::Miss);
     EXPECT_EQ(engine->GetCellState(Side::AI, 1, 0), CellState::Miss);
@@ -192,7 +191,6 @@ TEST(GameEngineAttackTests, AttackShipCellReturnsHit)
     auto engine = CreateTestEngine();
     engine->StartNewGame();
 
-    // Destroyer is at (8,0) and (8,1)
     AttackResult result = engine->AttackCell(8, 0);
     EXPECT_EQ(result, AttackResult::Hit);
     EXPECT_EQ(engine->GetCellState(Side::AI, 8, 0), CellState::Hit);
@@ -203,11 +201,9 @@ TEST(GameEngineAttackTests, SinkingAllCellsOfShipReturnsSunk)
     auto engine = CreateTestEngine();
     engine->StartNewGame();
 
-    // Destroyer length 2: (8,0) and (8,1)
     EXPECT_EQ(engine->AttackCell(8, 0), AttackResult::Hit);
     EXPECT_EQ(engine->AttackCell(8, 1), AttackResult::Sunk);
 
-    // Both cells are now Sunk
     EXPECT_EQ(engine->GetCellState(Side::AI, 8, 0), CellState::Sunk);
     EXPECT_EQ(engine->GetCellState(Side::AI, 8, 1), CellState::Sunk);
     EXPECT_EQ(engine->GetShipTypeAt(Side::AI, 8, 0), ShipType::Destroyer);
